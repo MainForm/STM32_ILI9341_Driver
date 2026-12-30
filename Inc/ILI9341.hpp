@@ -152,6 +152,7 @@ namespace TFT_LCD {
         void writeData(const uint8_t data);
 
         void writeRegister(const uint8_t address,std::span<const uint8_t> data);
+        void writeRegister(const uint8_t address,std::initializer_list<uint8_t> data);
 
         void setLayer(uint32_t layerIndex,const FrameBuffer& frameBuffer, uint32_t left = 0,uint32_t top = 0);
     public:

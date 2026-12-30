@@ -58,10 +58,14 @@ namespace TFT_LCD {
 
     void ILI9341::writeRegister(const uint8_t address,std::span<const uint8_t> data){
         writeCommand(address);
-
+        
         for(const uint8_t& param : data){
             writeData(param);
         }
+    }
+
+    void ILI9341::writeRegister(const uint8_t address,std::initializer_list<uint8_t> data){
+        writeRegister(address, std::span{data});
     }
 
     // public method
@@ -82,251 +86,48 @@ namespace TFT_LCD {
 
         /* Configure LCD */
         {
-            writeRegister(0xCA, 
-                std::to_array<uint8_t>(
-                    {
-                        0xC3, 
-                        0x08, 
-                        0x50
-                    }
-                )
-            );
-
-            writeRegister(POWERB,
-                std::to_array<uint8_t>(
-                    {
-                        0x00, 
-                        0xC1, 
-                        0x30
-                    }
-                )
-            );
-
-            writeRegister(POWER_SEQ,
-                std::to_array<uint8_t>(
-                    {
-                        0x64, 
-                        0x03, 
-                        0x12, 
-                        0x81
-                    }
-                )
-            );
-
-            writeRegister(DTCA,
-                std::to_array<uint8_t>(
-                    {
-                        0x85, 
-                        0x00, 
-                        0x78
-                    }
-                )
-            );
-
-            writeRegister(POWERA,
-                std::to_array<uint8_t>(
-                    {
-                        0x39, 
-                        0x2C, 
-                        0x00, 
-                        0x34,
-                        0x02
-                    }
-                )
-            );
-
-            writeRegister(PRC,
-                std::to_array<uint8_t>(
-                    {
-                        0x20
-                    }
-                )
-            );
-
-            writeRegister(DTCB,
-                std::to_array<uint8_t>(
-                    {
-                        0x00,
-                        0x00
-                    }
-                )
-            );
+            writeRegister(0xCA,         {0xC3, 0x08, 0x50});
+            writeRegister(POWERB,       {0x00, 0xC1, 0x30});
+            writeRegister(POWER_SEQ,    {0x64, 0x03, 0x12, 0x81});
+            writeRegister(DTCA,         {0x85, 0x00, 0x78});
+            writeRegister(POWERA,       {0x39, 0x2C, 0x00, 0x34, 0x02});
+            writeRegister(PRC,          {0x20});
+            writeRegister(DTCB,         {0x00, 0x00});
 
             // Frame Rate Control : default 70Hz
-            writeRegister(FRMCTR1,
-                std::to_array<uint8_t>(
-                    {
-                        0x00,
-                        0x1B
-                    }
-                )
-            );
+            writeRegister(FRMCTR1,      {0x00, 0x1B});
+            writeRegister(DFC,          {0x0A, 0xA2});
 
-            writeRegister(DFC,
-                std::to_array<uint8_t>(
-                    {
-                        0x0A,
-                        0xA2
-                    }
-                )
-            );
+            writeRegister(POWER1,       {0x10});
+            writeRegister(POWER2,       {0x10});
+            writeRegister(VCOM1,        {0x45, 0x15});
+            writeRegister(VCOM2,        {0x90});
+            writeRegister(MAC,          {0xC8});
+            writeRegister(GAMMA3_EN,    {0x00});
 
-            writeRegister(POWER1,
-                std::to_array<uint8_t>(
-                    {
-                        0x10
-                    }
-                )
-            );
+            writeRegister(RGB_INTERFACE,    {0xC2});
+            writeRegister(DFC,              {0x0A, 0xA7, 0x27, 0x04});
 
-            writeRegister(POWER2,
-                std::to_array<uint8_t>(
-                    {
-                        0x10
-                    }
-                )
-            );
-
-            writeRegister(VCOM1,
-                std::to_array<uint8_t>(
-                    {
-                        0x45,
-                        0x15
-                    }
-                )
-            );
-
-            writeRegister(VCOM2,
-                std::to_array<uint8_t>(
-                    {
-                        0x90
-                    }
-                )
-            );
-
-            writeRegister(MAC,
-                std::to_array<uint8_t>(
-                    {
-                        0xC8
-                    }
-                )
-            );
-
-            writeRegister(GAMMA3_EN,
-                std::to_array<uint8_t>(
-                    {
-                        0x00
-                    }
-                )
-            );
-
-            writeRegister(RGB_INTERFACE,
-                std::to_array<uint8_t>(
-                    {
-                        0xC2
-                    }
-                )
-            );
-
-            writeRegister(DFC,
-                std::to_array<uint8_t>(
-                    {
-                        0x0A,
-                        0xA7,
-                        0x27,
-                        0x04
-                    }
-                )
-            );
-
-
-            writeRegister(COLUMN_ADDR,
-                std::to_array<uint8_t>(
-                    {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0xEF
-                    }
-                )
-            );
-
-            writeRegister(PAGE_ADDR,
-                std::to_array<uint8_t>(
-                    {
-                        0x00,
-                        0x00,
-                        0x01,
-                        0x3F
-                    }
-                )
-            );
-
-            writeRegister(INTERFACE,
-                std::to_array<uint8_t>(
-                    {
-                        0x01,
-                        0x00,
-                        0x06
-                    }
-                )
-            );
-
+            writeRegister(COLUMN_ADDR,      {0x00, 0x00, 0x00, 0xEF});
+            writeRegister(PAGE_ADDR,        {0x00, 0x00, 0x01, 0x3F});
+            writeRegister(INTERFACE,        {0x01, 0x00, 0x06});
 
             writeCommand(GRAM);
             DELAY_LCD(200);
-    
-            writeRegister(GAMMA,
-                std::to_array<uint8_t>(
-                    {
-                        0x01
-                    }
-                )
-            );
-    
-            writeRegister(PGAMMA,
-                std::to_array<uint8_t>(
-                    {
-                        0x0F,
-                        0x29,
-                        0x24,
-                        0x0C,
-                        0x0E,
-                        0x09,
-                        0x4E,
-                        0x78,
-                        0x3C,
-                        0x09,
-                        0x13,
-                        0x05,
-                        0x17,
-                        0x11,
-                        0x00
-                    }
-                )
-            );
 
-            writeRegister(NGAMMA,
-                std::to_array<uint8_t>(
-                    {
-                        0x00,
-                        0x16,
-                        0x1B,
-                        0x04,
-                        0x11,
-                        0x07,
-                        0x31,
-                        0x33,
-                        0x42,
-                        0x05,
-                        0x0C,
-                        0x0A,
-                        0x28,
-                        0x2F,
-                        0x0F
-                    }
-                )
-            );
+            writeRegister(GAMMA, {0x01});
+
+            writeRegister(PGAMMA, {
+                0x0F, 0x29, 0x24, 0x0C, 0x0E,
+                0x09, 0x4E, 0x78, 0x3C, 0x09,
+                0x13, 0x05, 0x17, 0x11, 0x00
+            });
+
+            writeRegister(NGAMMA, {
+                0x00, 0x16, 0x1B, 0x04, 0x11,
+                0x07, 0x31, 0x33, 0x42, 0x05,
+                0x0C, 0x0A, 0x28, 0x2F, 0x0F
+            });
 
             writeCommand(SLEEP_OUT);
             DELAY_LCD(200);
