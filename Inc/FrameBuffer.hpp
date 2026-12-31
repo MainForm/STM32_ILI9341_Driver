@@ -58,13 +58,6 @@ namespace TFT_LCD {
         explicit FrameBuffer(uint16_t* const buffer, uint32_t width, uint32_t height,PixelFormat format = RGB565);
 
         /**
-         * @brief Assign descriptor values from another frame buffer.
-         * @param other Source descriptor.
-         * @return Reference to this object.
-         */
-        FrameBuffer& operator=(const FrameBuffer& other);
-
-        /**
          * @brief Replace underlying pixel buffer pointer.
          * @param newBuffer New pixel buffer base address.
          */
@@ -125,6 +118,11 @@ namespace TFT_LCD {
          * @param color Fill color.
          */
         void drawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, Pixel color);
+
+        /**
+         * @brief Clear the entire frame buffer.
+         */
+        void clear();
 
         /**
          * @brief Draw a text string.
