@@ -174,16 +174,8 @@ namespace TFT_LCD {
             writeCommand(GRAM);
         }
 
-        // 8. CubeMX에서 LTDC 레이어 0에 설정한 주소로 첫 프레임 버퍼 객체를 생성한다.
-        _FrameBuffer[0] = FrameBuffer(FrameBufferAddress,LCD_WIDTH,LCD_HEIGHT);
-    }
-
-    void ILI9341::setBackFrameBuffer(uint16_t* FrameBufferAddress){
-        FrameBuffer backFrame(FrameBufferAddress,LCD_WIDTH,LCD_HEIGHT);
-
-        _FrameBuffer[1] = backFrame;
-
-        _hasBackFrame = true;
+        // 8. CubeMX에서 LTDC 레이어 0에 설정한 주소로 프레임 버퍼 객체를 생성한다.
+        _frameBuffer = FrameBuffer(FrameBufferAddress, LCD_WIDTH, LCD_HEIGHT);
     }
 
     void ILI9341::setLayer(uint32_t layerIndex,const FrameBuffer& frameBuffer, uint32_t left, uint32_t top){
@@ -215,59 +207,15 @@ namespace TFT_LCD {
         HAL_LTDC_EnableDither(config.hltdc);
     }
 
-    void ILI9341::drawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, Pixel color,bool update){
-        uint32_t curFrameBufferIdx = _selectedFrameBuffer;
-
-        if(_hasBackFrame == true){
-            curFrameBufferIdx = !curFrameBufferIdx;
-        }
-
-        _FrameBuffer[curFrameBufferIdx].drawRectangle(x, y, width, height, color);
-
-        if(_hasBackFrame == true && update == true){
-            updateFrame();
-        }
+    void ILI9341::drawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, Pixel color){
+        _frameBuffer.drawRectangle(x, y, width, height, color);
     }
 
-    void ILI9341::putText(std::string text, uint32_t x,uint32_t y,const sFONT& font,Pixel color,bool update){
-        uint32_t curFrameBufferIdx = _selectedFrameBuffer;
-
-        if(_hasBackFrame == true){
-            curFrameBufferIdx = !curFrameBufferIdx;
-        }
-
-        _FrameBuffer[curFrameBufferIdx].putText(text, x, y, font, color);
-
-        if(_hasBackFrame == true && update == true){
-            updateFrame();
-        }
+    void ILI9341::putText(std::string text, uint32_t x, uint32_t y, const sFONT& font, Pixel color){
+        _frameBuffer.putText(text, x, y, font, color);
     }
 
-    void ILI9341::putChar(uint8_t character,uint32_t x,uint32_t y,const sFONT& font,Pixel color,bool update){
-        uint32_t curFrameBufferIdx = _selectedFrameBuffer;
-
-        if(_hasBackFrame == true){
-            curFrameBufferIdx = !curFrameBufferIdx;
-        }
-
-        _FrameBuffer[curFrameBufferIdx].putChar(character, x, y, font, color);
-
-        if(_hasBackFrame == true && update == true){
-            updateFrame();
-        }
-    }
-
-    bool ILI9341::updateFrame(){
-        if(_hasBackFrame == false){
-            return false;
-        }
-
-        _selectedFrameBuffer = !_selectedFrameBuffer;
-
-        setLayer(0, _FrameBuffer[_selectedFrameBuffer]);
-
-        _FrameBuffer[!_selectedFrameBuffer].copyBuffer(_FrameBuffer[_selectedFrameBuffer],config.hdma2d);
-
-        return true;
+    void ILI9341::putChar(uint8_t character, uint32_t x, uint32_t y, const sFONT& font, Pixel color){
+        _frameBuffer.putChar(character, x, y, font, color);
     }
 }

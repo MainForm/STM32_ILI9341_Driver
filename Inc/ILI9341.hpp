@@ -52,8 +52,7 @@ namespace TFT_LCD {
      * @brief ILI9341 display controller wrapper.
      *
      * @details
-     * Provides panel initialization, primitive drawing, text rendering, and
-     * optional double-buffered frame updates through LTDC.
+     * Draws graphics and text directly into the LTDC frame buffer.
      */
     class ILI9341{
     public:
@@ -157,17 +156,9 @@ namespace TFT_LCD {
             PRC             = 0xF7,   /* Pump ratio control register */
         };
 
-        /** @brief Number of internal frame-buffer slots used by the driver. */
-        static const uint32_t FRAME_BUFFER_COUNT = 2;
+        /** @brief Frame buffer displayed by LTDC layer 0. */
+        FrameBuffer _frameBuffer;
 
-        /** @brief Internal frame-buffer descriptors (front/back). */
-        FrameBuffer _FrameBuffer[FRAME_BUFFER_COUNT];
-
-        /** @brief Index of currently displayed frame buffer. */
-        uint32_t _selectedFrameBuffer = 0;
-
-        /** @brief Indicates whether a back buffer is configured. */
-        bool _hasBackFrame = false;
     private:
         /** @brief Immutable driver configuration set at construction. */
         const ILI9341_Config config;
@@ -207,16 +198,10 @@ namespace TFT_LCD {
         ILI9341(ILI9341_Config config);
 
         /**
-         * @brief Initialize panel registers and attach the front frame buffer.
+         * @brief Initialize panel registers and attach the frame buffer.
          * @param FrameBufferAddress RGB565 base address already configured for LTDC layer 0.
          */
         void initalize(uint16_t* FrameBufferAddress);
-
-        /**
-         * @brief Register a back frame buffer for double buffering.
-         * @param FrameBufferAddress RGB565 back-frame buffer base address.
-         */
-        void setBackFrameBuffer(uint16_t* FrameBufferAddress);
 
         /**
          * @brief Draw a filled rectangle.
@@ -225,9 +210,8 @@ namespace TFT_LCD {
          * @param width Rectangle width in pixels.
          * @param height Rectangle height in pixels.
          * @param color Fill color in RGB565.
-         * @param update Swap/present immediately when back buffer is enabled.
          */
-        void drawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, Pixel color,bool update = true);
+        void drawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, Pixel color);
 
         /**
          * @brief Draw a text string.
@@ -236,9 +220,8 @@ namespace TFT_LCD {
          * @param y Top pixel coordinate.
          * @param font Font resource descriptor.
          * @param color Text color in RGB565.
-         * @param update Swap/present immediately when back buffer is enabled.
          */
-        void putText(std::string text, uint32_t x,uint32_t y,const sFONT& font,Pixel color,bool update = true);
+        void putText(std::string text, uint32_t x,uint32_t y,const sFONT& font,Pixel color);
         /**
          * @brief Draw a single character.
          * @param character ASCII character code.
@@ -246,16 +229,8 @@ namespace TFT_LCD {
          * @param y Top pixel coordinate.
          * @param font Font resource descriptor.
          * @param color Glyph color in RGB565.
-         * @param update Swap/present immediately when back buffer is enabled.
          */
-        void putChar(uint8_t character,uint32_t x,uint32_t y,const sFONT& font,Pixel color,bool update = true);
-
-        /**
-         * @brief Present back buffer and synchronize frame contents.
-         * @note Each call swaps buffers even if no drawing occurred.
-         * @return `false` if no back buffer is configured, otherwise `true`.
-         */
-        bool updateFrame();
+        void putChar(uint8_t character,uint32_t x,uint32_t y,const sFONT& font,Pixel color);
     };
 }
 
