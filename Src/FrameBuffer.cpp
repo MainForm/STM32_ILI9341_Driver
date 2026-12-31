@@ -6,6 +6,13 @@
 
 
 namespace TFT_LCD {
+    Pixel::Pixel(uint8_t red, uint8_t green, uint8_t blue)
+        : value{
+            static_cast<uint16_t>((0x1F & blue) | ((0x3F & green) << 5) | ((0x1F & red) << 11))
+        }
+    { }
+
+
     FrameBuffer::FrameBuffer(uint16_t* const buffer, uint32_t width, uint32_t height,PixelFormat format)
         : _buffer{reinterpret_cast<Pixel*>(buffer)}, _width{width}, _height{height}, _pixelFormat(format)
     {

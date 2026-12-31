@@ -18,29 +18,16 @@ namespace TFT_LCD {
     /**
      * @brief RGB565 pixel container.
      */
-    union Pixel{
+    struct Pixel{
         /** @brief Packed RGB565 pixel value. */
         uint16_t value;
-
-        /** @brief Bit-field view of RGB565 color channels. */
-        struct {
-            uint16_t blue  : 5;
-            uint16_t green : 6;
-            uint16_t red   : 5;
-        } color;
 
         /** @brief Construct black pixel (0x0000). */
         Pixel() : value{0} {}
         /** @brief Construct from packed RGB565 value. */
         Pixel(uint16_t val) : value{val} {}
         /** @brief Construct from RGB565 channel values. */
-        Pixel(uint8_t blue, uint8_t green, uint8_t red) :
-            color{.blue = blue, .green = green, .red = red} {}
-
-        /** @brief Implicit conversion to packed RGB565 value. */
-        operator uint16_t() const {
-            return value;
-        }
+        Pixel(uint8_t red, uint8_t green, uint8_t blue);
     };
 
     /**
