@@ -34,17 +34,10 @@ namespace TFT_LCD {
      * @brief 2D RGB565 frame-buffer utility.
      */
     class FrameBuffer{
-    public:
-        /** @brief Pixel storage format identifier used by the copy path. */
-        enum PixelFormat : uint8_t{
-            RGB565  = 2
-        };
-
     private:
         Pixel* _buffer = nullptr;
         uint32_t _width = 0;
         uint32_t _height = 0;
-        uint32_t _pixelFormat = 0;
         
     public:
         FrameBuffer() = default;
@@ -55,7 +48,7 @@ namespace TFT_LCD {
          * @param height Frame height in pixels.
          * @param format Pixel storage format.
          */
-        explicit FrameBuffer(uint16_t* const buffer, uint32_t width, uint32_t height,PixelFormat format = RGB565);
+        explicit FrameBuffer(uint16_t* const buffer, uint32_t width, uint32_t height);
 
         /**
          * @brief Replace underlying pixel buffer pointer.

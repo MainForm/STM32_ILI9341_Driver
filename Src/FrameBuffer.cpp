@@ -13,8 +13,8 @@ namespace TFT_LCD {
     { }
 
 
-    FrameBuffer::FrameBuffer(uint16_t* const buffer, uint32_t width, uint32_t height,PixelFormat format)
-        : _buffer{reinterpret_cast<Pixel*>(buffer)}, _width{width}, _height{height}, _pixelFormat(format)
+    FrameBuffer::FrameBuffer(uint16_t* const buffer, uint32_t width, uint32_t height)
+        : _buffer{reinterpret_cast<Pixel*>(buffer)}, _width{width}, _height{height}
     { }
 
     void FrameBuffer::setBuffer(Pixel* const newBuffer){
@@ -41,7 +41,7 @@ namespace TFT_LCD {
 
         if(hdma2d == nullptr){
             memcpy(getBufferAddress(), other.getBufferAddress(),
-                    _height*_width*_pixelFormat);
+                    _height*_width* sizeof(Pixel));
         }
         else{
                 HAL_DMA2D_Start(

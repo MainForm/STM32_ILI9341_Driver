@@ -58,11 +58,11 @@ namespace TFT_LCD {
     class ILI9341{
     public:
         /** @brief Physical LCD width in pixels. */
-        static const uint32_t LCD_WIDTH {240};
+        static constexpr uint32_t LCD_WIDTH {240};
         /** @brief Physical LCD height in pixels. */
-        static const uint32_t LCD_HEIGHT {320};
+        static constexpr uint32_t LCD_HEIGHT {320};
         /** @brief Number of bytes per RGB565 pixel. */
-        static const uint32_t PIXEL_BYTE_COUNT {2};
+        static constexpr uint32_t PIXEL_BYTE_COUNT {sizeof(Pixel)};
     private:
         /** 
         * @brief  ILI9341 Registers  
