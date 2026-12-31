@@ -168,8 +168,6 @@ namespace TFT_LCD {
 
         /** @brief Indicates whether a back buffer is configured. */
         bool _hasBackFrame = false;
-        /** @brief Prevents duplicate update on already swapped frame. */
-        bool _isUpdatedRecently = false;
     private:
         /** @brief Immutable driver configuration set at construction. */
         const ILI9341_Config config;
@@ -254,7 +252,8 @@ namespace TFT_LCD {
 
         /**
          * @brief Present back buffer and synchronize frame contents.
-         * @return `true` when frame was swapped, otherwise `false`.
+         * @note Each call swaps buffers even if no drawing occurred.
+         * @return `false` if no back buffer is configured, otherwise `true`.
          */
         bool updateFrame();
     };

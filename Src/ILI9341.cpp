@@ -223,7 +223,6 @@ namespace TFT_LCD {
         }
 
         _FrameBuffer[curFrameBufferIdx].drawRectangle(x, y, width, height, color);
-        _isUpdatedRecently = false;
 
         if(_hasBackFrame == true && update == true){
             updateFrame();
@@ -238,7 +237,6 @@ namespace TFT_LCD {
         }
 
         _FrameBuffer[curFrameBufferIdx].putText(text, x, y, font, color);
-        _isUpdatedRecently = false;
 
         if(_hasBackFrame == true && update == true){
             updateFrame();
@@ -253,8 +251,7 @@ namespace TFT_LCD {
         }
 
         _FrameBuffer[curFrameBufferIdx].putChar(character, x, y, font, color);
-        _isUpdatedRecently = false;
-        
+
         if(_hasBackFrame == true && update == true){
             updateFrame();
         }
@@ -265,16 +262,11 @@ namespace TFT_LCD {
             return false;
         }
 
-        if(_isUpdatedRecently == true){
-            return false;
-        }
-        
         _selectedFrameBuffer = !_selectedFrameBuffer;
 
         setLayer(0, _FrameBuffer[_selectedFrameBuffer]);
 
         _FrameBuffer[!_selectedFrameBuffer].copyBuffer(_FrameBuffer[_selectedFrameBuffer],config.hdma2d);
-        _isUpdatedRecently = true;
 
         return true;
     }
