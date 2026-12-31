@@ -67,7 +67,7 @@ namespace TFT_LCD {
         /** 
         * @brief  ILI9341 Registers  
         */
-        enum Register : uint8_t {
+        enum Command : uint8_t {
             /* Level 1 Commands */
             SWRESET              = 0x01,   /* Software Reset */
             READ_DISPLAY_ID      = 0x04,   /* Read display identification information */
@@ -191,6 +191,7 @@ namespace TFT_LCD {
          * @param data Parameter payload to write.
          */
         void writeRegister(const uint8_t address,std::span<const uint8_t> data);
+        void writeRegister(const uint8_t address,std::initializer_list<uint8_t> data);
 
         /**
          * @brief Configure LTDC layer from a frame buffer.
