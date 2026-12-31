@@ -65,13 +65,6 @@ namespace TFT_LCD {
         }
 
         /**
-         * @brief Access a pixel by coordinates.
-         * @param x X coordinate.
-         * @param y Y coordinate.
-         * @return Reference to pixel at `(x, y)`.
-         */
-        Pixel& at(uint32_t x, uint32_t y);
-        /**
          * @brief Get frame width in pixels.
          * @return Width in pixels.
          */
@@ -101,6 +94,11 @@ namespace TFT_LCD {
          * @param hdma2d Optional DMA2D handle. If null, `memcpy` is used.
          */
         void copyBuffer(FrameBuffer& other,DMA2D_HandleTypeDef * hdma2d = nullptr);
+
+        Pixel* operator[](uint32_t y);
+        const Pixel* operator[](uint32_t y) const;
+
+        bool setPixel(uint32_t x, uint32_t y, Pixel color);
 
         /**
          * @brief Draw a filled rectangle.

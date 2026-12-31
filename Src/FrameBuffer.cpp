@@ -21,10 +21,6 @@ namespace TFT_LCD {
         _buffer = newBuffer;
     }
 
-    Pixel& FrameBuffer::at(uint32_t x, uint32_t y){
-        return _buffer[y * _width + x];
-    }
-
     uint32_t FrameBuffer::getWidth() const {
         return _width;
     }
@@ -59,10 +55,25 @@ namespace TFT_LCD {
         _height = height;
     }
 
+    Pixel* FrameBuffer::operator[](uint32_t y){
+        return &_buffer[y * _width];
+    }
+
+    const Pixel* FrameBuffer::operator[](uint32_t y) const{
+        return &_buffer[y * _width];
+    }
+
+    bool FrameBuffer::setPixel(uint32_t x, uint32_t y, Pixel color){
+        if(x >= _width || y >= _height) return false;
+
+        (*this)[y][x] = color;
+        return true;
+    }
+
     void FrameBuffer::drawRectangle(uint32_t x, uint32_t y, uint32_t width, uint32_t height, Pixel color){
         for(uint32_t iy = 0; iy < height; iy++){
             for(uint32_t ix = 0; ix < width; ix++){
-                at(x + ix, y + iy) = color;
+                setPixel(x + ix, y + iy, color);
             }
         }
     }
@@ -91,7 +102,10 @@ namespace TFT_LCD {
 
                 if(curBit == true){
                     size_t pixelX = (((idx % widthBytes) * 8) + bitIdx);
-                    at(x + pixelX,y + (idx / widthBytes)) = color;
+                    
+                    if(setPixel(x + pixelX, y + (idx / widthBytes), color) == false){
+                        break;
+                    }
                 }
             }
         }
