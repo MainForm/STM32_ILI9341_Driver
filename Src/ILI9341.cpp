@@ -4,36 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <cstring>
-
-#ifdef USE_FREERTOS
-#include "cmsis_os.h"
-#endif
-
-#ifdef USE_HAL
-[[noreturn]]
-static void FatalError(const char* file, int line)
-{
-    __disable_irq();
-    while (1) {
-        // optional: LED blink, breakpoint
-    }
-}
-
-#define ASSERT_PARAM(x) \
-    do { if ((x) == nullptr) FatalError(__FILE__, __LINE__); } while(0)
-
-#define DELAY_LCD(ms) HAL_Delay(ms)
-
-#endif
-
-#ifdef USE_FREERTOS
-
-#include "cmsis_os.h"
-
-#define ASSERT_PARAM(x)     configASSERT(x)
-#define DELAY_LCD(ms)       osDelay(ms)
-
-#endif
+#include <cassert>
 
 namespace TFT_LCD {
     // private method
@@ -71,12 +42,7 @@ namespace TFT_LCD {
     // public method
     ILI9341::ILI9341(ILI9341_Config config)
         : config{config}
-    {
-        ASSERT_PARAM(config.hspi != nullptr);
-        ASSERT_PARAM(config.CS.Port != nullptr);
-        ASSERT_PARAM(config.WR.Port != nullptr);
-        ASSERT_PARAM(config.hltdc != nullptr);
-    }
+    { }
 
     /*
      * - ILI9341 Datasheet V1.13 (전원 상태도 p.218, 리셋 타이밍 p.230)
@@ -87,7 +53,13 @@ namespace TFT_LCD {
      * https://github.com/STMicroelectronics/stm32-ili9341/blob/main/ili9341.c#L100-L219
      */
     void ILI9341::initalize(uint16_t* FrameBufferAddress){
-        ASSERT_PARAM(FrameBufferAddress != nullptr);
+        assert(config.hspi != nullptr);
+        assert(config.CS.Port != nullptr);
+        assert(config.WR.Port != nullptr);
+        assert(config.hltdc != nullptr);
+        assert(config.delayMs != nullptr);
+
+        assert(FrameBufferAddress != nullptr);
 
         /* Configure LCD */
         {
@@ -144,7 +116,7 @@ namespace TFT_LCD {
             // DS 8.2.22 : RAMWR로 메모리 쓰기 시작. 여기서는 SPI로 픽셀을 보내지 않는다.
             // 첫 200 ms 대기는 ST 예제를 따른다. DS에 명시된 RAMWR 필수 대기 시간은 아니다.
             writeCommand(GRAM);
-            DELAY_LCD(200);
+            config.delayMs(200);
 
             // 6. 감마 곡선 선택 (DS 8.2.17, 14장) 및 양·음극성별 계조 보정
             writeRegister(GAMMA, {0x01});
@@ -166,7 +138,7 @@ namespace TFT_LCD {
             // 7. 절전 해제 (DS 8.2.12, pp.101-102 및 11장)
             // 내부 발진기와 전원 회로가 기동한다. DS의 전환 시간은 120 ms이며 ST는 200 ms 대기한다.
             writeCommand(SLEEP_OUT);
-            DELAY_LCD(200);
+            config.delayMs(200);
 
             // DS 8.2.19 : 화면 표시 활성화
             writeCommand(DISPLAY_ON);
@@ -200,7 +172,8 @@ namespace TFT_LCD {
         Layercfg.ImageHeight = frameBuffer.getHeight();
 
         if(HAL_LTDC_ConfigLayer(config.hltdc, &Layercfg, layerIndex) != HAL_OK){
-            ASSERT_PARAM(false);
+            assert(false && "HAL_LTDC_ConfigLayer failed");
+            return;
         }
 
         /* Dithering activation */

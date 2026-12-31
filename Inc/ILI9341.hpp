@@ -22,14 +22,13 @@
 #include <array>
 #include <span>
 
-// #define USE_HAL
-#define USE_FREERTOS
-
 namespace TFT_LCD {
     /**
      * @brief Hardware resources required by the ILI9341 driver.
      */
     struct ILI9341_Config {
+        using DelayFunction = void (*)(uint32_t);
+
         /** @brief SPI handle connected to the panel command/data interface. */
         SPI_HandleTypeDef* const hspi = nullptr;
 
@@ -46,6 +45,9 @@ namespace TFT_LCD {
 
         /** @brief Optional DMA2D handle used for frame copy acceleration. */
         DMA2D_HandleTypeDef* const hdma2d = nullptr;
+
+        /** @brief Delay in milliseconds during panel initialization. */
+        DelayFunction delayMs = HAL_Delay;
     };
 
     /**
