@@ -47,7 +47,7 @@ namespace TFT_LCD {
         /** 
         * @brief  ILI9341 Registers  
         */
-        enum Register : uint8_t {
+        enum Command : uint8_t {
             /* Level 1 Commands */
             SWRESET              = 0x01,   /* Software Reset */
             READ_DISPLAY_ID      = 0x04,   /* Read display identification information */
