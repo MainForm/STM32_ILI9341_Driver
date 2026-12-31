@@ -87,6 +87,7 @@ namespace TFT_LCD {
      * https://github.com/STMicroelectronics/stm32-ili9341/blob/main/ili9341.c#L100-L219
      */
     void ILI9341::initalize(uint16_t* FrameBufferAddress){
+        ASSERT_PARAM(FrameBufferAddress != nullptr);
 
         /* Configure LCD */
         {
@@ -173,11 +174,8 @@ namespace TFT_LCD {
             writeCommand(GRAM);
         }
 
-        // 8. STM32 측에서 첫 프레임 버퍼를 LTDC 레이어 0에 연결한다 (아래 setLayer 참고).
-        FrameBuffer frameBuffer(FrameBufferAddress,LCD_WIDTH,LCD_HEIGHT);
-        _FrameBuffer[0] = frameBuffer;
-
-        setLayer(0,frameBuffer);
+        // 8. CubeMX에서 LTDC 레이어 0에 설정한 주소로 첫 프레임 버퍼 객체를 생성한다.
+        _FrameBuffer[0] = FrameBuffer(FrameBufferAddress,LCD_WIDTH,LCD_HEIGHT);
     }
 
     void ILI9341::setBackFrameBuffer(uint16_t* FrameBufferAddress){

@@ -210,7 +210,7 @@ namespace TFT_LCD {
 
         /**
          * @brief Initialize panel registers and attach the front frame buffer.
-         * @param FrameBufferAddress RGB565 frame buffer base address.
+         * @param FrameBufferAddress RGB565 base address already configured for LTDC layer 0.
          */
         void initalize(uint16_t* FrameBufferAddress);
 
